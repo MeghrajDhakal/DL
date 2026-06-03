@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Neural Networks — Exam Prep Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --accent:#2563eb;--accent-soft:#eff6ff;--accent-mid:#93c5fd;
+  --green:#059669;--green-soft:#ecfdf5;
+  --amber:#d97706;--amber-soft:#fffbeb;
+  --red:#dc2626;--red-soft:#fef2f2;
+  --purple:#7c3aed;--purple-soft:#f5f3ff;
+  --teal:#0891b2;--teal-soft:#ecfeff;
+  --pink:#db2777;--pink-soft:#fdf2f8;
+  --bg:#f1f5f9;--surface:#ffffff;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.14);
+  --text:#0f172a;--text-muted:#64748b;--text-faint:#94a3b8;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+
+/* ── HERO ─────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#0c1627 0%,#1a2f56 55%,#0c1627 100%);padding:3rem 2rem 2.5rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 18% 55%,rgba(37,99,235,.18) 0%,transparent 55%),radial-gradient(ellipse at 82% 22%,rgba(124,58,237,.14) 0%,transparent 50%);}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#93c5fd;text-transform:uppercase;margin-bottom:.85rem;position:relative;}
+.hero h1{font-size:clamp(22px,4vw,34px);font-weight:600;color:#fff;line-height:1.2;position:relative;margin-bottom:.6rem;}
+.hero h1 span{color:#93c5fd;}
+.hero p{font-size:14px;color:#94a3b8;line-height:1.7;position:relative;max-width:520px;margin-bottom:1.5rem;}
+.hero-stats{display:flex;gap:1.5rem;flex-wrap:wrap;}
+.hero-stat{position:relative;}
+.hero-stat .num{font-family:var(--mono);font-size:22px;font-weight:700;color:#fff;}
+.hero-stat .lbl{font-size:11px;color:#64748b;}
+
+/* ── NAV ──────────────────────────────────────── */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--text-muted);background:none;border:none;border-bottom:2.5px solid transparent;padding:.9rem 1.15rem;cursor:pointer;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.nav-btn:hover{color:var(--text);background:#fafafa;}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.nav-btn .icon{font-size:14px;}
+
+/* ── LAYOUT ───────────────────────────────────── */
+.page{display:none;padding:1.75rem 1.5rem;max-width:900px;margin:0 auto;}
+.page.active{display:block;}
+
+/* ── CARDS ────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.4rem;margin-bottom:1rem;}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;}
+
+/* ── TYPOGRAPHY ───────────────────────────────── */
+.section-label{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin:1.5rem 0 .65rem;}
+h2.page-title{font-size:20px;font-weight:600;margin-bottom:.35rem;}
+.subtitle{font-size:13.5px;color:var(--text-muted);line-height:1.65;margin-bottom:1.25rem;}
+
+/* ── GRIDS ────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem;}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.65rem;}
+
+/* ── STAT MINI CARD ───────────────────────────── */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center;}
+.stat-num{font-size:24px;font-weight:700;font-family:var(--mono);}
+.stat-lbl{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+/* ── FORMULA BLOCK ────────────────────────────── */
+.formula{font-family:var(--mono);font-size:12px;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:.9rem 1.1rem;margin:.75rem 0;overflow-x:auto;line-height:2;}
+.formula .hl{color:#93c5fd;}
+.formula .op{color:#f9a8d4;}
+.formula .cm{color:#475569;}
+.formula .gr{color:#86efac;}
+.formula .am{color:#fcd34d;}
+
+/* ── TAGS ─────────────────────────────────────── */
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;margin:2px;}
+
+/* ── PROGRESS ─────────────────────────────────── */
+.progress-track{background:var(--bg);border-radius:999px;height:7px;overflow:hidden;margin:5px 0;}
+.progress-fill{height:100%;border-radius:999px;transition:width .6s ease;}
+
+/* ── ACCORDION ────────────────────────────────── */
+.accordion{margin-bottom:.6rem;}
+.accordion-head{display:flex;align-items:center;gap:10px;padding:1rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;user-select:none;transition:background .15s;}
+.accordion-head:hover{background:#fafafa;}
+.accordion.open .accordion-head{border-radius:var(--radius) var(--radius) 0 0;border-bottom-color:transparent;}
+.acc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.acc-title{font-size:14.5px;font-weight:600;flex:1;}
+.acc-arrow{font-size:11px;color:var(--text-faint);transition:transform .2s;}
+.accordion.open .acc-arrow{transform:rotate(180deg);}
+.accordion-body{display:none;padding:1.1rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);font-size:13.5px;line-height:1.8;color:var(--text-muted);}
+.accordion.open .accordion-body{display:block;}
+
+/* ── ACTIVATION CANVAS ────────────────────────── */
+.af-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-bottom:.85rem;}
+.af-btn{font-family:var(--mono);font-size:11px;padding:8px 6px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;text-align:center;transition:all .15s;color:var(--text-muted);}
+.af-btn:hover{border-color:var(--accent);color:var(--accent);}
+.af-btn.sel{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ── BACKPROP NETWORK ─────────────────────────── */
+.bp-wrap{display:flex;align-items:center;justify-content:space-around;padding:1.1rem 0;gap:.35rem;}
+.bp-layer{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.bp-layer-lbl{font-size:9.5px;color:var(--text-faint);text-align:center;font-family:var(--mono);}
+.bp-node{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;border:2px solid;transition:all .35s;}
+.bp-conns{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.bp-arr{font-size:16px;transition:all .35s;}
+
+.phase-fwd .bp-node{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.phase-fwd .bp-arr{color:var(--accent);}
+.phase-loss .bp-node{border-color:var(--red);color:var(--red);background:var(--red-soft);}
+.phase-bwd .bp-node{border-color:var(--purple);color:var(--purple);background:var(--purple-soft);}
+.phase-bwd .bp-arr{color:var(--purple);}
+.phase-upd .bp-node{border-color:var(--green);color:var(--green);background:var(--green-soft);}
+
+/* ── QUIZ ─────────────────────────────────────── */
+.quiz-q{font-size:14.5px;font-weight:500;margin-bottom:.85rem;line-height:1.55;}
+.quiz-opts{display:flex;flex-direction:column;gap:.4rem;}
+.quiz-opt{font-size:13px;padding:.7rem 1rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--surface);text-align:left;transition:all .15s;color:var(--text);font-family:var(--sans);}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-soft);color:var(--green);}
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red);}
+.quiz-fb{font-size:13px;margin-top:.75rem;padding:.7rem 1rem;border-radius:8px;line-height:1.6;}
+
+/* ── CHECKLIST ────────────────────────────────── */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:.4rem;}
+.checklist li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;padding:.6rem .85rem;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--surface);transition:all .15s;}
+.checklist li .cb{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .15s;}
+.checklist li.done{background:var(--green-soft);border-color:#86efac;color:var(--text-muted);text-decoration:line-through;}
+.checklist li.done .cb{background:var(--green);border-color:var(--green);color:#fff;}
+.cl-section-head{background:var(--bg) !important;border-color:transparent !important;cursor:default !important;padding:.4rem .65rem !important;}
+
+/* ── BUTTONS ──────────────────────────────────── */
+.btn{font-family:var(--sans);font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);cursor:pointer;transition:all .15s;color:var(--text);}
+.btn:hover{background:var(--bg);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{background:#1d4ed8;}
+
+/* ── PIPELINE STRIP ───────────────────────────── */
+.pipeline{display:flex;overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);}
+.pl-step{flex:1;min-width:100px;text-align:center;padding:.85rem .5rem;border-right:1px solid var(--border);}
+.pl-step:last-child{border-right:none;}
+.pl-step .em{font-size:20px;margin-bottom:4px;}
+.pl-step .name{font-size:11.5px;font-weight:600;}
+.pl-step .sub{font-family:var(--mono);font-size:9.5px;color:var(--text-muted);margin-top:2px;}
+
+/* ── COMPARISON TABLE ─────────────────────────── */
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.cmp-table th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--border);}
+.cmp-table td{padding:.55rem .75rem;border-bottom:1px solid var(--border);vertical-align:top;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:hover td{background:#fafafa;}
+
+/* ── NUMERICAL EXAMPLE ────────────────────────── */
+.num-step{display:flex;gap:.75rem;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid var(--border);}
+.num-step:last-child{border-bottom:none;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.step-body{flex:1;font-size:13px;line-height:1.7;color:var(--text-muted);}
+.step-body strong{color:var(--text);}
+.step-formula{font-family:var(--mono);font-size:11.5px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;display:inline-block;}
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media(max-width:600px){
+  .hero{padding:2rem 1.25rem 1.75rem;}
+  .page{padding:1.25rem 1rem;}
+  .af-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HERO ══════════════════════════════ -->
+<div class="hero">
+  <div class="hero-eyebrow">⬡ Neural Networks &nbsp;·&nbsp; Exam Preparation Hub</div>
+  <h1>Master the Complete<br><span>Learning Pipeline</span></h1>
+  <p>A structured guide covering every topic from your professor's advisory — activation functions, forward &amp; backpropagation, optimization, regularization, and model evaluation.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">7</div><div class="lbl">Core Topics</div></div>
+    <div class="hero-stat"><div class="num">6</div><div class="lbl">Activation Fns</div></div>
+    <div class="hero-stat"><div class="num">15</div><div class="lbl">Quiz Questions</div></div>
+    <div class="hero-stat"><div class="num">32</div><div class="lbl">Revision Items</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ NAV ══════════════════════════════ -->
+<nav class="nav" id="mainNav">
+  <button class="nav-btn active" onclick="showPage('overview',this)"><span class="icon">🗺</span>Overview</button>
+  <button class="nav-btn" onclick="showPage('concepts',this)"><span class="icon">📖</span>Concepts</button>
+  <button class="nav-btn" onclick="showPage('activations',this)"><span class="icon">⚡</span>Activations</button>
+  <button class="nav-btn" onclick="showPage('backprop',this)"><span class="icon">🔁</span>Backprop</button>
+  <button class="nav-btn" onclick="showPage('optimization',this)"><span class="icon">⛰</span>Optimization</button>
+  <button class="nav-btn" onclick="showPage('regularization',this)"><span class="icon">🛡</span>Regularization</button>
+  <button class="nav-btn" onclick="showPage('numerical',this)"><span class="icon">🔢</span>Worked Examples</button>
+  <button class="nav-btn" onclick="showPage('quiz',this)"><span class="icon">🧠</span>Quiz</button>
+  <button class="nav-btn" onclick="showPage('checklist',this)"><span class="icon">✅</span>Checklist</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: OVERVIEW
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-overview" class="page active">
+  <h2 class="page-title">Learning Pipeline at a Glance</h2>
+  <p class="subtitle">Every neural network training run follows the same five-step loop. Understanding how these phases connect is the foundation of everything else.</p>
+
+  <div class="pipeline" style="margin-bottom:1.25rem;">
+    <div class="pl-step" style="background:#eff6ff;">
+      <div class="em">📥</div>
+      <div class="name" style="color:var(--accent);">Input</div>
+      <div class="sub">x, features</div>
+    </div>
+    <div class="pl-step">
+      <div class="em">⚡</div>
+      <div class="name">Forward Prop</div>
+      <div class="sub">z = Wx + b</div>
+    </div>
+    <div class="pl-step" style="background:#fef2f2;">
+      <div class="em">📉</div>
+      <div class="name" style="color:var(--red);">Compute Loss</div>
+      <div class="sub">L(ŷ, y)</div>
+    </div>
+    <div class="pl-step" style="background:#f5f3ff;">
+      <div class="em">🔁</div>
+      <div class="name" style="color:var(--purple);">Backprop</div>
+      <div class="sub">∂L/∂W</div>
+    </div>
+    <div class="pl-step" style="background:#ecfdf5;">
+      <div class="em">🔧</div>
+      <div class="name" style="color:var(--green);">Update Weights</div>
+      <div class="sub">W ← W − η∇</div>
+    </div>
+  </div>
+
+  <div class="section-label">Topic Priority Guide</div>
+  <div class="card">
+    <div id="topic-bars"></div>
+  </div>
+
+  <div class="section-label">Bias vs Variance — The Core Tradeoff</div>
+  <div class="g2">
+    <div style="background:var(--amber-soft);border:1px solid #fde68a;border-radius:var(--radius-lg);padding:1.1rem;">
+      <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:.5rem;">⚠ Underfitting (High Bias)</div>
+      <ul style="font-size:13px;color:#92400e;line-height:1.8;padding-left:1rem;">
+        <li>Training accuracy is low</li>
+        <li>Validation accuracy is also low</li>
+        <li>Model is too simple to capture patterns</li>
+        <li><strong>Fix:</strong> deeper network, more neurons, fewer regularizations, train longer</li>
+      </ul>
+    </div>
+    <div style="background:var(--red-soft);border:1px solid #fca5a5;border-radius:var(--radius-lg);padding:1.1rem;">
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:.5rem;">🚨 Overfitting (High Variance)</div>
+      <ul style="font-size:13px;color:#7f1d1d;line-height:1.8;padding-left:1rem;">
+        <li>Training accuracy is very high (e.g. 99%)</li>
+        <li>Validation accuracy is much lower</li>
+        <li>Model memorised training data</li>
+        <li><strong>Fix:</strong> dropout, L1/L2, early stopping, more data, simpler model</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-label">Key Relationships to Understand</div>
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>Component</th><th>Role</th><th>Affects</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Weights W</strong></td><td>Learned parameters that scale inputs</td><td>Model capacity &amp; predictions</td></tr>
+        <tr><td><strong>Biases b</strong></td><td>Shift activation threshold</td><td>Where the decision boundary lies</td></tr>
+        <tr><td><strong>Activation f</strong></td><td>Adds non-linearity per neuron</td><td>What patterns can be learned</td></tr>
+        <tr><td><strong>Loss L</strong></td><td>Measures prediction error</td><td>Direction of parameter updates</td></tr>
+        <tr><td><strong>Gradient ∂L/∂W</strong></td><td>Shows how L changes with W</td><td>Size and direction of update</td></tr>
+        <tr><td><strong>Learning rate η</strong></td><td>Controls step size in parameter space</td><td>Speed and stability of convergence</td></tr>
+        <tr><td><strong>Regulariser λ</strong></td><td>Penalises model complexity</td><td>Generalisation to unseen data</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Quick Reference: Exam Must-Knows</div>
+  <div class="g2">
+    <div class="card-sm">
+      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:.5rem;">MATRIX NOTATION</div>
+      <div class="formula" style="margin:0;font-size:11px;">
+        <span class="hl">Z[l]</span> = <span class="op">W[l] · A[l-1]</span> + <span class="gr">b[l]</span><br>
+        <span class="hl">A[l]</span> = <span class="op">f( Z[l] )</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:.5rem;">GRADIENT UPDATE</div>
+      <div class="formula" style="margin:0;font-size:11px;">
+        <span class="hl">W</span> ← <span class="op">W</span> − <span class="gr">η</span> · <span class="am">∂L/∂W</span><br>
+        <span class="hl">b</span> ← <span class="op">b</span> − <span class="gr">η</span> · <span class="am">∂L/∂b</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:.5rem;">LOSS FUNCTIONS</div>
+      <div class="formula" style="margin:0;font-size:11px;">
+        <span class="cm">MSE:</span>  <span class="hl">L</span> = <span class="op">(1/n)Σ(y−ŷ)²</span><br>
+        <span class="cm">CE:</span>   <span class="hl">L</span> = <span class="op">−Σ y·log(ŷ)</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:.5rem;">CHAIN RULE</div>
+      <div class="formula" style="margin:0;font-size:11px;">
+        <span class="hl">∂L/∂W¹</span> = <span class="op">∂L/∂ŷ</span> · <span class="op">∂ŷ/∂a²</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· <span class="op">∂a²/∂z²</span> · <span class="op">∂z²/∂W¹</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: CONCEPTS
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-concepts" class="page">
+  <h2 class="page-title">Core Concepts</h2>
+  <p class="subtitle">Click any topic to expand the full explanation, intuition, and key formulas. Focus on understanding <em>why</em>, not just <em>what</em>.</p>
+  <div id="accordion-list"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: ACTIVATIONS
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-activations" class="page">
+  <h2 class="page-title">Activation Functions</h2>
+  <p class="subtitle">Non-linearity is the entire reason deep networks are powerful. Without it, any number of stacked layers collapses into a single linear transformation. Select a function to see its graph, formula, and when to use it.</p>
+
+  <div class="af-grid" id="af-btns"></div>
+  <div class="card" style="padding:.85rem;">
+    <canvas id="af-canvas" width="800" height="200" style="width:100%;height:200px;border-radius:6px;display:block;"></canvas>
+  </div>
+  <div id="af-detail" class="card"></div>
+
+  <div class="section-label">Side-by-Side Comparison</div>
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>Function</th><th>Formula</th><th>Output Range</th><th>Vanishing Gradient?</th><th>Best Use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sigmoid</strong></td><td><code>1/(1+e⁻ˣ)</code></td><td>(0, 1)</td><td>Yes — saturates</td><td>Binary output layer</td></tr>
+        <tr><td><strong>Tanh</strong></td><td><code>(eˣ−e⁻ˣ)/(eˣ+e⁻ˣ)</code></td><td>(−1, 1)</td><td>Yes — saturates</td><td>Hidden layers, RNNs</td></tr>
+        <tr><td><strong>ReLU</strong></td><td><code>max(0, x)</code></td><td>[0, ∞)</td><td>No (but dying ReLU)</td><td>Default for deep nets</td></tr>
+        <tr><td><strong>Leaky ReLU</strong></td><td><code>max(αx, x)</code></td><td>(−∞, ∞)</td><td>No</td><td>When dying ReLU matters</td></tr>
+        <tr><td><strong>ELU</strong></td><td><code>x≥0: x; else α(eˣ−1)</code></td><td>(−α, ∞)</td><td>No</td><td>Smooth alternative to ReLU</td></tr>
+        <tr><td><strong>Softmax</strong></td><td><code>eˣⁱ/Σeˣʲ</code></td><td>(0,1), sums=1</td><td>N/A</td><td>Multi-class output</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Why Non-Linearity is Essential</div>
+  <div class="card">
+    <div style="font-size:13.5px;color:var(--text-muted);line-height:1.8;">
+      <p style="margin-bottom:.65rem;">Suppose you have 3 linear layers: <strong>A₃ = W₃(W₂(W₁x + b₁) + b₂) + b₃</strong>. Expanding this, it is equivalent to <strong>A₃ = Wx + b</strong> — a single linear layer. No matter how many linear layers you stack, the hypothesis space never grows beyond linear functions.</p>
+      <p>A non-linear activation after each layer breaks this collapse. The network can then represent <em>any</em> function (Universal Approximation Theorem), given enough neurons.</p>
+    </div>
+    <div class="formula">
+      <span class="cm">Without activation (useless depth):</span><br>
+      <span class="hl">f(x)</span> = <span class="op">W₃·(W₂·(W₁·x))</span> = <span class="op">W'·x</span> <span class="cm"> ← still linear!</span><br><br>
+      <span class="cm">With activation (real depth):</span><br>
+      <span class="hl">f(x)</span> = <span class="op">W₃·σ(W₂·σ(W₁·x + b₁) + b₂) + b₃</span> <span class="cm"> ← non-linear!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: BACKPROP
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-backprop" class="page">
+  <h2 class="page-title">Backpropagation</h2>
+  <p class="subtitle">Backpropagation is the algorithm that computes gradients for all weights by applying the chain rule of calculus backwards through the network. Step through the four phases below.</p>
+
+  <div class="card">
+    <div id="phase-badge" style="font-size:13px;font-weight:700;text-align:center;padding:.5rem 1rem;border-radius:8px;margin-bottom:.65rem;transition:all .35s;"></div>
+    <div id="phase-desc" style="font-size:13px;color:var(--text-muted);text-align:center;min-height:40px;margin-bottom:.5rem;line-height:1.65;"></div>
+    <div class="bp-wrap" id="bp-net"></div>
+    <div class="formula" id="phase-formula" style="font-size:11.5px;"></div>
+    <div style="display:flex;gap:.5rem;margin-top:.85rem;align-items:center;">
+      <button class="btn" onclick="prevPhase()">← Prev</button>
+      <button class="btn primary" onclick="nextPhase()">Next Phase →</button>
+      <span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text-faint);" id="phase-ctr"></span>
+    </div>
+  </div>
+
+  <div class="section-label">The Chain Rule in Detail</div>
+  <div class="card">
+    <div style="font-size:13.5px;color:var(--text-muted);line-height:1.8;margin-bottom:.65rem;">
+      For a 3-layer network, the gradient of the loss with respect to the first layer's weights is a product of all intermediate derivatives:
+    </div>
+    <div class="formula">
+      <span class="cm">Chain rule for ∂L/∂W¹:</span><br>
+      <span class="hl">∂L/∂W¹</span> = <span class="op">∂L/∂a³</span> · <span class="op">∂a³/∂z³</span> · <span class="op">∂z³/∂a²</span> · <span class="op">∂a²/∂z²</span> · <span class="op">∂z²/∂a¹</span> · <span class="op">∂a¹/∂z¹</span> · <span class="op">∂z¹/∂W¹</span><br><br>
+      <span class="cm">Compact "delta" notation — error signal at layer l:</span><br>
+      <span class="hl">δᴸ</span> = <span class="op">∇ₐL ⊙ f'(zᴸ)</span>         <span class="cm"> ← output layer</span><br>
+      <span class="hl">δˡ</span> = <span class="op">((Wˡ⁺¹)ᵀ · δˡ⁺¹) ⊙ f'(zˡ)</span>  <span class="cm"> ← hidden layer</span><br><br>
+      <span class="cm">Final gradient expressions:</span><br>
+      <span class="hl">∂L/∂Wˡ</span> = <span class="op">δˡ · (aˡ⁻¹)ᵀ</span><br>
+      <span class="hl">∂L/∂bˡ</span> = <span class="op">δˡ</span>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:.5rem;">⊙ = element-wise (Hadamard) product &nbsp;·&nbsp; ᵀ = matrix transpose</div>
+  </div>
+
+  <div class="section-label">Vanishing &amp; Exploding Gradients</div>
+  <div class="g2">
+    <div style="border:1px solid #fca5a5;border-radius:var(--radius);padding:1rem;background:var(--red-soft);">
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:.5rem;">Vanishing Gradient</div>
+      <div style="font-size:13px;color:#7f1d1d;line-height:1.75;">
+        Happens when activations like sigmoid saturate — derivative ≈ 0. Multiplied across many layers, the gradient → 0. Early layers get negligible updates.<br><br>
+        <strong>Fixes:</strong> ReLU activations, Batch Normalization, residual connections (skip connections).
+      </div>
+    </div>
+    <div style="border:1px solid #fde68a;border-radius:var(--radius);padding:1rem;background:var(--amber-soft);">
+      <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:.5rem;">Exploding Gradient</div>
+      <div style="font-size:13px;color:#92400e;line-height:1.75;">
+        Happens with large weights — gradients compound and grow exponentially. Training becomes numerically unstable (NaN losses).<br><br>
+        <strong>Fixes:</strong> Gradient clipping, careful initialisation (Xavier/He), smaller learning rate.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Weight Initialisation Strategies</div>
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>Method</th><th>Formula</th><th>Designed For</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><strong>All Zeros</strong></td><td><code>W = 0</code></td><td>—</td><td>❌ Symmetry breaking fails; all neurons identical</td></tr>
+        <tr><td><strong>Random Small</strong></td><td><code>W ~ N(0, 0.01²)</code></td><td>Shallow nets</td><td>Works poorly for deep networks</td></tr>
+        <tr><td><strong>Xavier / Glorot</strong></td><td><code>Var = 2/(nᵢₙ+nₒᵤₜ)</code></td><td>Sigmoid, Tanh</td><td>Keeps variance stable across layers</td></tr>
+        <tr><td><strong>He Initialisation</strong></td><td><code>Var = 2/nᵢₙ</code></td><td>ReLU, Leaky ReLU</td><td>Accounts for ReLU zeroing half the inputs</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: OPTIMIZATION
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-optimization" class="page">
+  <h2 class="page-title">Optimization Techniques</h2>
+  <p class="subtitle">Optimization is the process of finding weights that minimize the loss function. All gradient-based optimizers follow the same template but differ in how they use gradient history.</p>
+
+  <div class="section-label">Gradient Descent Variants</div>
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>Variant</th><th>Batch Size</th><th>Pros</th><th>Cons</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Full Batch GD</strong></td><td>All N samples</td><td>Stable gradients, guaranteed convergence direction</td><td>Slow for large datasets, memory intensive</td></tr>
+        <tr><td><strong>Stochastic GD (SGD)</strong></td><td>1 sample</td><td>Fast updates, can escape local minima</td><td>Very noisy, slow overall convergence</td></tr>
+        <tr><td><strong>Mini-Batch GD</strong></td><td>32–256 samples</td><td>Best of both — efficient + stable</td><td>Requires tuning batch size</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Advanced Optimizers</div>
+  <div style="display:flex;flex-direction:column;gap:.65rem;" id="optimizer-cards"></div>
+
+  <div class="section-label">Learning Rate Effects</div>
+  <div class="card">
+    <canvas id="lr-canvas" width="800" height="180" style="width:100%;height:180px;display:block;border-radius:6px;"></canvas>
+    <div style="display:flex;gap:1.5rem;justify-content:center;margin-top:.65rem;flex-wrap:wrap;" id="lr-legend"></div>
+  </div>
+
+  <div class="section-label">Learning Rate Schedules</div>
+  <div class="g2">
+    <div class="card-sm">
+      <div style="font-size:13px;font-weight:600;margin-bottom:.4rem;">Step Decay</div>
+      <div style="font-size:13px;color:var(--text-muted);">Reduce LR by a factor every N epochs. Simple and commonly used.</div>
+      <div class="formula" style="font-size:11px;margin:.5rem 0 0;">η = η₀ · γ^⌊epoch/step⌋</div>
+    </div>
+    <div class="card-sm">
+      <div style="font-size:13px;font-weight:600;margin-bottom:.4rem;">Exponential Decay</div>
+      <div style="font-size:13px;color:var(--text-muted);">LR decays continuously — smooth and predictable.</div>
+      <div class="formula" style="font-size:11px;margin:.5rem 0 0;">η(t) = η₀ · e^(−λt)</div>
+    </div>
+    <div class="card-sm">
+      <div style="font-size:13px;font-weight:600;margin-bottom:.4rem;">Cosine Annealing</div>
+      <div style="font-size:13px;color:var(--text-muted);">LR follows a cosine curve — allows warm restarts.</div>
+      <div class="formula" style="font-size:11px;margin:.5rem 0 0;">η(t) = η_min + ½(η_max−η_min)(1+cos(πt/T))</div>
+    </div>
+    <div class="card-sm">
+      <div style="font-size:13px;font-weight:600;margin-bottom:.4rem;">Warm-up + Decay</div>
+      <div style="font-size:13px;color:var(--text-muted);">Start with tiny LR, ramp up, then decay. Used by Transformers.</div>
+      <div class="formula" style="font-size:11px;margin:.5rem 0 0;">η ↑ linearly for T_warmup steps, then ↓</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: REGULARIZATION
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-regularization" class="page">
+  <h2 class="page-title">Regularization &amp; Generalization</h2>
+  <p class="subtitle">Regularization techniques constrain a model to prevent it from fitting noise in training data, improving its performance on unseen examples.</p>
+
+  <div class="section-label">L1 vs L2 Regularization</div>
+  <div class="card">
+    <div class="formula">
+      <span class="cm">Original loss:</span>  <span class="hl">L</span> = <span class="op">data_loss(ŷ, y)</span><br><br>
+      <span class="cm">L2 (Ridge):</span>      <span class="hl">L_reg</span> = <span class="op">L</span> + <span class="gr">λ · Σ W²</span>      <span class="cm"> ← penalises large weights</span><br>
+      <span class="cm">L1 (Lasso):</span>      <span class="hl">L_reg</span> = <span class="op">L</span> + <span class="gr">λ · Σ |W|</span>     <span class="cm"> ← encourages sparsity</span><br>
+      <span class="cm">Elastic Net:</span>     <span class="hl">L_reg</span> = <span class="op">L</span> + <span class="gr">λ₁·Σ|W| + λ₂·ΣW²</span>  <span class="cm"> ← combines both</span>
+    </div>
+    <table class="cmp-table" style="margin-top:.75rem;">
+      <thead><tr><th>Property</th><th>L1 (Lasso)</th><th>L2 (Ridge)</th></tr></thead>
+      <tbody>
+        <tr><td>Effect on weights</td><td>Drives some to exactly 0 (sparse)</td><td>Shrinks all weights smoothly toward 0</td></tr>
+        <tr><td>Feature selection</td><td>Yes — eliminates irrelevant features</td><td>No — keeps all features small</td></tr>
+        <tr><td>Solution uniqueness</td><td>Can be non-unique</td><td>Always unique (convex)</td></tr>
+        <tr><td>Differentiability</td><td>Not at W=0</td><td>Everywhere smooth</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Dropout</div>
+  <div class="card">
+    <div style="font-size:13.5px;color:var(--text-muted);line-height:1.8;margin-bottom:.75rem;">
+      During <strong>training</strong>, each neuron is independently set to zero with probability <em>p</em> (typically 0.2–0.5). This prevents co-adaptation — neurons cannot rely on specific other neurons, so they learn robust, redundant representations.<br><br>
+      During <strong>inference</strong>, all neurons are active, but their outputs are scaled by <em>(1−p)</em> to match the expected activation magnitude during training.
+    </div>
+    <div class="formula">
+      <span class="cm">Training (mask r ~ Bernoulli(1-p)):</span><br>
+      <span class="hl">ã</span> = <span class="op">r ⊙ a</span>   <span class="cm"> ← zero out some neurons</span><br><br>
+      <span class="cm">Inference (inverted dropout):</span><br>
+      <span class="hl">ã</span> = <span class="op">(1−p) · a</span> <span class="cm"> ← scale by keep probability</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-top:.5rem;padding:.6rem .85rem;background:var(--teal-soft);border:1px solid #a5f3fc;border-radius:8px;">
+      💡 <strong>Exam tip:</strong> Dropout can be seen as training an ensemble of 2ⁿ different sub-networks (where n = number of neurons). At inference, we approximate the average of all these sub-networks.
+    </div>
+  </div>
+
+  <div class="section-label">Batch Normalization</div>
+  <div class="card">
+    <div style="font-size:13.5px;color:var(--text-muted);line-height:1.8;margin-bottom:.75rem;">
+      <strong>Problem it solves:</strong> Internal Covariate Shift — the distribution of each layer's inputs changes during training as earlier layer weights change. This forces later layers to constantly adapt to a moving target.<br><br>
+      <strong>Solution:</strong> Normalize activations of each layer across the mini-batch to zero mean and unit variance, then apply learnable scale (γ) and shift (β).
+    </div>
+    <div class="formula">
+      <span class="cm">Step 1 — Batch statistics:</span><br>
+      <span class="hl">μ_B</span> = <span class="op">(1/m) Σ xᵢ</span>       <span class="gr">b</span> = mini-batch of size m<br>
+      <span class="hl">σ²_B</span> = <span class="op">(1/m) Σ (xᵢ−μ_B)²</span><br><br>
+      <span class="cm">Step 2 — Normalize:</span><br>
+      <span class="hl">x̂ᵢ</span> = <span class="op">(xᵢ − μ_B) / √(σ²_B + ε)</span>  <span class="cm"> ε prevents division by 0</span><br><br>
+      <span class="cm">Step 3 — Scale and shift (learned γ, β):</span><br>
+      <span class="hl">yᵢ</span> = <span class="op">γ · x̂ᵢ + β</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-top:.5rem;padding:.6rem .85rem;background:var(--purple-soft);border:1px solid #c4b5fd;border-radius:8px;">
+      💡 <strong>Why keep γ and β?</strong> Without them, we'd always force the representation to zero mean/unit variance, which might not be optimal. γ and β let the network learn the best scale and shift.
+    </div>
+  </div>
+
+  <div class="section-label">Other Regularization Techniques</div>
+  <div class="g2">
+    <div class="card-sm">
+      <div style="font-weight:600;font-size:13px;margin-bottom:.35rem;">Early Stopping</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.65;">Monitor validation loss during training. Stop when it starts to increase. Prevents the model from over-learning the training set.</div>
+    </div>
+    <div class="card-sm">
+      <div style="font-weight:600;font-size:13px;margin-bottom:.35rem;">Data Augmentation</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.65;">Artificially expand training data with transformations (flip, rotate, crop, noise). Forces the model to learn invariant features.</div>
+    </div>
+    <div class="card-sm">
+      <div style="font-weight:600;font-size:13px;margin-bottom:.35rem;">Weight Decay</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.65;">Equivalent to L2 regularization — implemented by directly decaying weights each step: W ← W·(1−λη) before the gradient update.</div>
+    </div>
+    <div class="card-sm">
+      <div style="font-weight:600;font-size:13px;margin-bottom:.35rem;">Max-Norm Constraint</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.65;">Clip the weight vector of each neuron so its norm does not exceed c: ‖W‖₂ ≤ c. Often used with dropout.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: NUMERICAL EXAMPLES
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-numerical" class="page">
+  <h2 class="page-title">Worked Numerical Examples</h2>
+  <p class="subtitle">Step-by-step computation problems of the type likely to appear in your exam. Trace through each calculation carefully.</p>
+
+  <div class="section-label">Example 1 — Forward Pass Through a Single Neuron</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Given: input x = [2, 3], weights W = [0.5, −0.4], bias b = 0.1. Compute the neuron output using sigmoid activation.</div>
+    <div id="ex1"></div>
+  </div>
+
+  <div class="section-label">Example 2 — Gradient Descent Weight Update</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Given: weight W = 0.8, ∂L/∂W = 0.3, learning rate η = 0.1. Perform one gradient descent update.</div>
+    <div id="ex2"></div>
+  </div>
+
+  <div class="section-label">Example 3 — MSE Loss Computation</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Given: true values y = [1, 0, 1], predictions ŷ = [0.9, 0.2, 0.7]. Compute MSE loss.</div>
+    <div id="ex3"></div>
+  </div>
+
+  <div class="section-label">Example 4 — Backprop: Output Layer Delta</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Given a 2-class network: output ŷ = 0.7, true label y = 1, sigmoid output activation. Compute the output layer error δᴸ.</div>
+    <div id="ex4"></div>
+  </div>
+
+  <div class="section-label">Example 5 — L2 Regularised Loss</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Given: cross-entropy loss L = 0.45, weights W = [0.6, −0.3, 0.8], λ = 0.01. Compute the L2 regularised total loss.</div>
+    <div id="ex5"></div>
+  </div>
+
+  <div class="section-label">Example 6 — Softmax Output</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Given logits z = [2.0, 1.0, 0.5] for a 3-class problem. Compute the softmax probabilities.</div>
+    <div id="ex6"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: QUIZ
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-quiz" class="page">
+  <h2 class="page-title">Practice Quiz</h2>
+  <p class="subtitle">15 questions covering the full syllabus. Read each question carefully — many are worded to test understanding, not just recall.</p>
+
+  <div style="margin-bottom:1rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+      <span style="font-size:13px;font-weight:500;">Progress</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--accent);" id="q-prog-lbl">0 / 15</span>
+    </div>
+    <div class="progress-track" style="height:8px;"><div class="progress-fill" id="q-prog-bar" style="width:0%;background:var(--accent);"></div></div>
+  </div>
+
+  <div class="card" id="quiz-card"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE: CHECKLIST
+══════════════════════════════════════════════════════════════════ -->
+<div id="page-checklist" class="page">
+  <h2 class="page-title">Revision Checklist</h2>
+  <p class="subtitle">Check off each item as you revise it. Progress is saved in this session.</p>
+  <div style="margin-bottom:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+      <span style="font-size:13px;font-weight:500;" id="cl-title">Revision Progress</span>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--green);" id="cl-lbl">0 / 32</span>
+    </div>
+    <div class="progress-track" style="height:8px;"><div class="progress-fill" id="cl-bar" style="width:0%;background:var(--green);"></div></div>
+  </div>
+  <ul class="checklist" id="cl-list"></ul>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════════ -->
+<script>
+// ── PAGE SWITCHER ─────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── DATA ──────────────────────────────────────────────────────────
+const TOPICS = [
+  {name:'Backpropagation',       pct:95, color:'var(--accent)'},
+  {name:'Activation Functions',  pct:90, color:'var(--purple)'},
+  {name:'Optimization (Adam/SGD)',pct:85, color:'var(--green)'},
+  {name:'Regularization',        pct:80, color:'var(--amber)'},
+  {name:'Forward Propagation',   pct:78, color:'var(--teal)'},
+  {name:'Loss Functions',        pct:72, color:'var(--red)'},
+  {name:'Batch Norm / Dropout',  pct:68, color:'var(--pink)'},
+];
+
+const CONCEPTS = [
+  {
+    title:'Neuron & Forward Propagation',
+    icon:'⚡', bg:'#dbeafe',
+    tags:['core','matrix math'],
+    body:`A single neuron computes a weighted sum of its inputs and passes the result through an activation function.
+    <br><br><strong>Pre-activation:</strong> z = W·x + b (linear combination)<br>
+    <strong>Post-activation:</strong> a = f(z) (non-linear transformation)<br><br>
+    In matrix notation for an entire layer with m samples:
+    <div class="formula"><span class="hl">Z[l]</span> = <span class="op">W[l] · A[l-1]</span> + <span class="gr">b[l]</span>   <span class="cm">← pre-activation matrix</span><br><span class="hl">A[l]</span> = <span class="op">f( Z[l] )</span>           <span class="cm">← activation applied element-wise</span></div>
+    <strong>Why bias?</strong> The bias b shifts the activation threshold independently of the input magnitude, giving the neuron the flexibility to activate at any input value.`
+  },
+  {
+    title:'Loss Functions',
+    icon:'📉', bg:'#fee2e2',
+    tags:['regression','classification'],
+    body:`Loss (or cost) measures how far predictions are from true values. Minimising it drives learning.
+    <br><br><strong>Mean Squared Error (MSE)</strong> — for regression:<br>
+    Penalises large errors more heavily due to the square. Sensitive to outliers.
+    <div class="formula"><span class="hl">L_MSE</span> = <span class="op">(1/n) Σᵢ (yᵢ − ŷᵢ)²</span></div>
+    <strong>Cross-Entropy Loss</strong> — for classification:<br>
+    Measures the dissimilarity between predicted probability distribution and the true label.
+    <div class="formula"><span class="hl">L_CE</span>  = <span class="op">−(1/n) Σᵢ Σⱼ yᵢⱼ · log(ŷᵢⱼ)</span></div>
+    <strong>Binary Cross-Entropy</strong> — for 2 classes with sigmoid output:
+    <div class="formula"><span class="hl">L_BCE</span> = <span class="op">−(1/n) Σ [ y·log(ŷ) + (1−y)·log(1−ŷ) ]</span></div>`
+  },
+  {
+    title:'Backpropagation Algorithm',
+    icon:'🔁', bg:'#ede9fe',
+    tags:['algorithm','chain rule'],
+    body:`Backpropagation computes the gradient of the loss with respect to every weight in the network, using the chain rule of calculus applied layer by layer from output to input.
+    <br><br><strong>Algorithm steps:</strong>
+    <ol style="padding-left:1.25rem;margin:.5rem 0;line-height:2;">
+      <li>Forward pass: compute all activations A[l] and store them.</li>
+      <li>Compute loss L at the output.</li>
+      <li>Output layer delta: δᴸ = ∇ₐL ⊙ f'(zᴸ)</li>
+      <li>Hidden layer delta: δˡ = ((Wˡ⁺¹)ᵀ · δˡ⁺¹) ⊙ f'(zˡ)</li>
+      <li>Gradient: ∂L/∂Wˡ = δˡ · (aˡ⁻¹)ᵀ and ∂L/∂bˡ = δˡ</li>
+      <li>Update: W ← W − η · ∂L/∂W</li>
+    </ol>
+    <div class="formula"><span class="cm">Key insight: δˡ is the "error signal" at layer l.</span><br>
+    <span class="cm">It tells us how much layer l contributed to the final loss.</span></div>`
+  },
+  {
+    title:'Gradient Descent & Learning Rate',
+    icon:'⛰', bg:'#ede9fe',
+    tags:['optimization'],
+    body:`Gradient descent iteratively moves parameters in the direction that reduces the loss most steeply.
+    <div class="formula"><span class="hl">W</span> ← <span class="op">W</span> − <span class="gr">η</span> · <span class="am">∂L/∂W</span></div>
+    The <strong>learning rate η</strong> controls step size:<br>
+    <ul style="padding-left:1.25rem;margin:.4rem 0;line-height:1.9;">
+      <li><strong>Too large:</strong> overshoots minimum; loss oscillates or diverges</li>
+      <li><strong>Too small:</strong> painfully slow convergence; may get stuck</li>
+      <li><strong>Just right:</strong> stable descent toward a minimum</li>
+    </ul>
+    <strong>Adam</strong> is the default choice in practice — it adapts η per parameter using running estimates of the first moment (mean, m) and second moment (variance, v) of the gradients:
+    <div class="formula"><span class="hl">m</span> = <span class="op">β₁·m + (1−β₁)·g</span>   <span class="cm">β₁ ≈ 0.9</span><br>
+    <span class="hl">v</span> = <span class="op">β₂·v + (1−β₂)·g²</span>  <span class="cm">β₂ ≈ 0.999</span><br>
+    <span class="hl">W</span> ← <span class="op">W</span> − <span class="gr">η · m̂/(√v̂ + ε)</span></div>`
+  },
+  {
+    title:'Overfitting, Underfitting & Generalisation',
+    icon:'📊', bg:'#fde68a',
+    tags:['model evaluation'],
+    body:`<strong>Generalisation</strong> is the ability of a trained model to perform well on unseen data. The goal of all regularization is to improve generalisation.
+    <br><br><strong>Training vs Validation Loss diagnostic:</strong>
+    <table class="cmp-table" style="margin:.5rem 0;"><thead><tr><th>Symptom</th><th>Diagnosis</th><th>Fix</th></tr></thead><tbody>
+    <tr><td>High train loss, high val loss</td><td>Underfitting (high bias)</td><td>More capacity, train longer</td></tr>
+    <tr><td>Low train loss, high val loss</td><td>Overfitting (high variance)</td><td>Dropout, L2, early stopping</td></tr>
+    <tr><td>Low train loss, low val loss</td><td>Good fit ✓</td><td>Deploy!</td></tr>
+    </tbody></table>
+    The <strong>Bias-Variance Tradeoff:</strong> Total error = Bias² + Variance + Irreducible Noise. Increasing model complexity decreases bias but increases variance — the sweet spot is in the middle.`
+  },
+  {
+    title:'Dropout & Batch Normalisation',
+    icon:'🔬', bg:'#a5f3fc',
+    tags:['regularisation','stability'],
+    body:`<strong>Dropout</strong> randomly zeros neurons during training (probability p). Forces the network to learn redundant representations. Applied only during training; at inference outputs are scaled by (1−p).<br><br>
+    <strong>Batch Normalisation</strong> normalises the input to each layer across the mini-batch:
+    <div class="formula"><span class="hl">x̂</span> = <span class="op">(x − μ_B) / √(σ²_B + ε)</span><br>
+    <span class="hl">y</span> = <span class="op">γ·x̂ + β</span>  <span class="cm">← learned scale and shift</span></div>
+    Benefits of BatchNorm: faster training, allows higher learning rates, mild regularisation effect, reduces sensitivity to initialisation.<br><br>
+    <strong>Placement:</strong> Typically inserted between the linear transformation and the activation function: Linear → BatchNorm → Activation.`
+  },
+  {
+    title:'Model Evaluation Metrics',
+    icon:'📏', bg:'#bbf7d0',
+    tags:['evaluation'],
+    body:`<strong>For Regression:</strong>
+    <div class="formula"><span class="hl">MAE</span>  = <span class="op">(1/n)Σ|yᵢ−ŷᵢ|</span>         <span class="cm">← mean absolute error</span><br>
+    <span class="hl">MSE</span>  = <span class="op">(1/n)Σ(yᵢ−ŷᵢ)²</span>        <span class="cm">← mean squared error</span><br>
+    <span class="hl">RMSE</span> = <span class="op">√MSE</span>                    <span class="cm">← same units as target</span></div>
+    <strong>For Classification:</strong>
+    <div class="formula"><span class="hl">Accuracy</span>   = <span class="op">correct / total</span><br>
+    <span class="hl">Precision</span>  = <span class="op">TP / (TP + FP)</span>     <span class="cm">← how many positives are real?</span><br>
+    <span class="hl">Recall</span>     = <span class="op">TP / (TP + FN)</span>     <span class="cm">← how many reals did we catch?</span><br>
+    <span class="hl">F1</span>         = <span class="op">2·P·R / (P + R)</span>    <span class="cm">← harmonic mean of P & R</span></div>
+    <strong>Cross-validation:</strong> Split data into k folds; train on k−1, validate on 1, rotate k times. Gives more reliable estimate of generalisation error.`
+  },
+];
+
+const AFS = [
+  {
+    name:'Sigmoid', col:'#2563eb',
+    fn: x => 1/(1+Math.exp(-x)),
+    range:[-6,6], yRange:[-0.2,1.2],
+    formula:'σ(x) = 1 / (1 + e⁻ˣ)',
+    deriv:"σ'(x) = σ(x)·(1−σ(x))",
+    range_out:'(0, 1)',
+    vanish:'Yes — saturates near 0 & 1',
+    use:'Binary classification output layer',
+    note:'Historically common; now largely replaced by ReLU in hidden layers due to vanishing gradient issue.'
+  },
+  {
+    name:'Tanh', col:'#7c3aed',
+    fn: x => Math.tanh(x),
+    range:[-5,5], yRange:[-1.3,1.3],
+    formula:'tanh(x) = (eˣ − e⁻ˣ) / (eˣ + e⁻ˣ)',
+    deriv:"tanh'(x) = 1 − tanh²(x)",
+    range_out:'(−1, 1)',
+    vanish:'Yes — saturates at extremes',
+    use:'Hidden layers, RNNs, LSTM gates',
+    note:'Zero-centred unlike sigmoid, which helps convergence. Still suffers from vanishing gradient in very deep nets.'
+  },
+  {
+    name:'ReLU', col:'#059669',
+    fn: x => Math.max(0,x),
+    range:[-5,5], yRange:[-0.5,5.2],
+    formula:'ReLU(x) = max(0, x)',
+    deriv:"ReLU'(x) = 1 if x>0, else 0",
+    range_out:'[0, ∞)',
+    vanish:'No (for positive inputs)',
+    use:'Default for deep network hidden layers',
+    note:'Computationally cheap. Problem: "Dying ReLU" — neurons stuck outputting 0. Fixed by Leaky ReLU or ELU.'
+  },
+  {
+    name:'Leaky ReLU', col:'#d97706',
+    fn: x => x >= 0 ? x : 0.1*x,
+    range:[-5,5], yRange:[-0.7,5.2],
+    formula:'f(x) = x if x≥0, else αx (α≈0.01)',
+    deriv:"f'(x) = 1 if x>0, else α",
+    range_out:'(−∞, ∞)',
+    vanish:'No',
+    use:'When dying ReLU is problematic',
+    note:'Small negative slope α prevents neurons from dying. PReLU learns α as a parameter.'
+  },
+  {
+    name:'ELU', col:'#0891b2',
+    fn: x => x >= 0 ? x : (Math.exp(x)-1),
+    range:[-5,5], yRange:[-1.3,5.2],
+    formula:'ELU(x) = x if x≥0, else α(eˣ−1)',
+    deriv:"ELU'(x) = 1 if x>0, else ELU(x)+α",
+    range_out:'(−α, ∞)',
+    vanish:'No',
+    use:'Alternative to ReLU in deep networks',
+    note:'Smooth at x=0 unlike ReLU. Negative saturation adds noise robustness. Slower than ReLU to compute.'
+  },
+  {
+    name:'Softmax', col:'#dc2626',
+    fn: x => x, // special case
+    range:[-3,3], yRange:[-0.1,1.1],
+    formula:'softmax(xᵢ) = eˣⁱ / Σⱼ eˣʲ',
+    deriv:"∂sᵢ/∂xⱼ = sᵢ(δᵢⱼ − sⱼ) (Jacobian)",
+    range_out:'(0,1), sums to 1',
+    vanish:'N/A',
+    use:'Multi-class classification output layer',
+    note:'Turns raw logits into a probability distribution. Always paired with cross-entropy loss. Never used in hidden layers.'
+  },
+];
+
+const PHASES = [
+  {
+    label:'Phase 1 — Forward Propagation', lc:'var(--accent-soft)', lt:'var(--accent)', cls:'phase-fwd',
+    desc:'Data flows left-to-right. Each neuron computes z = Wx + b, applies activation f(z), and passes the result to the next layer.',
+    formula:`<span class="hl">Z[l]</span> = <span class="op">W[l] · A[l-1] + b[l]</span>   <span class="cm">← pre-activation</span>\n<span class="hl">A[l]</span> = <span class="op">f( Z[l] )</span>           <span class="cm">← apply activation</span>\n<span class="hl">ŷ</span>    = <span class="op">softmax( Z[L] )</span>      <span class="cm">← output layer</span>`
+  },
+  {
+    label:'Phase 2 — Compute Loss', lc:'var(--red-soft)', lt:'var(--red)', cls:'phase-loss',
+    desc:'Prediction ŷ is compared with the true label y. The loss L quantifies the error — this is what the network must minimise.',
+    formula:`<span class="hl">L</span> = <span class="op">−Σ y·log(ŷ)</span>   <span class="cm">← cross-entropy loss</span>\n<span class="cm">A low L means predictions are close to true labels.</span>`
+  },
+  {
+    label:'Phase 3 — Backpropagation', lc:'var(--purple-soft)', lt:'var(--purple)', cls:'phase-bwd',
+    desc:'Apply the chain rule backwards from the output layer to the input layer, computing ∂L/∂W for every weight.',
+    formula:`<span class="hl">δᴸ</span>    = <span class="op">∂L/∂zᴸ</span>                     <span class="cm">← output delta</span>\n<span class="hl">δˡ</span>    = <span class="op">((Wˡ⁺¹)ᵀ·δˡ⁺¹) ⊙ f'(zˡ)</span>  <span class="cm">← hidden delta</span>\n<span class="hl">∂L/∂Wˡ</span> = <span class="op">δˡ · (aˡ⁻¹)ᵀ</span>           <span class="cm">← weight gradient</span>`
+  },
+  {
+    label:'Phase 4 — Parameter Update', lc:'var(--green-soft)', lt:'var(--green)', cls:'phase-upd',
+    desc:'Use gradients to nudge every weight in the direction that reduces the loss. η is the learning rate. Repeat for the next mini-batch.',
+    formula:`<span class="hl">W[l]</span> ← <span class="op">W[l]</span> − <span class="gr">η</span> · <span class="am">∂L/∂W[l]</span>\n<span class="hl">b[l]</span> ← <span class="op">b[l]</span> − <span class="gr">η</span> · <span class="am">∂L/∂b[l]</span>\n<span class="cm">Repeat until loss converges (all mini-batches = 1 epoch)</span>`
+  },
+];
+
+const OPTIMIZERS = [
+  {name:'SGD (Vanilla)', col:'var(--accent)',
+   eq:'W ← W − η·∇L',
+   pros:'Simple, predictable, low memory',
+   cons:'Slow, noisy, no adaptive LR',
+   note:'The baseline. Use when you need interpretability or have very large datasets.'},
+  {name:'SGD + Momentum', col:'var(--purple)',
+   eq:'v ← β·v + (1−β)·∇L;  W ← W − η·v',
+   pros:'Faster convergence, smoother trajectory',
+   cons:'Extra hyperparameter β (typically 0.9)',
+   note:'Accumulates velocity in gradient direction. Dampens oscillations in high-curvature dimensions.'},
+  {name:'RMSProp', col:'var(--amber)',
+   eq:'s ← β·s + (1−β)·(∇L)²;  W ← W − η·∇L/√(s+ε)',
+   pros:'Adaptive per-parameter LR, handles non-stationary gradients',
+   cons:'No momentum term',
+   note:'Divides the LR by a running average of recent gradient magnitudes. Good for RNNs.'},
+  {name:'Adam', col:'var(--green)',
+   eq:'m ← β₁m+(1−β₁)g;  v ← β₂v+(1−β₂)g²;  W ← W − η·m̂/(√v̂+ε)',
+   pros:'Combines momentum + adaptive LR; fast convergence; robust',
+   cons:'Slightly more memory; can sometimes overshoot',
+   note:'Default choice for most deep learning tasks. β₁=0.9, β₂=0.999, ε=1e-8 are standard defaults.'},
+];
+
+const QUIZ_DATA = [
+  {q:'What is the primary reason activation functions must be non-linear in deep networks?',
+   opts:['To speed up computation','To allow learning non-linear decision boundaries','To prevent exploding gradients','To reduce memory usage'],
+   ans:1, exp:'Without non-linearity, stacking linear layers is mathematically equivalent to a single linear layer. Non-linearity enables the network to represent complex, non-linear patterns (Universal Approximation Theorem).'},
+  {q:'The matrix equation for a layer\'s pre-activation output is:',
+   opts:['A = f(W + X·b)','Z = W·X + b','Z = X·b + W','A = W²·X'],
+   ans:1, exp:'Z = W·X + b is the standard notation. W is the weight matrix, X is the input (samples as columns), b is the bias. The activation is then applied: A = f(Z).'},
+  {q:'Which optimizer uses both first-moment (mean) and second-moment (variance) estimates of the gradient?',
+   opts:['SGD with momentum','RMSProp','Adam','Adagrad'],
+   ans:2, exp:'Adam (Adaptive Moment Estimation) maintains m = running mean of gradients and v = running variance of gradients. These are used to produce per-parameter adaptive learning rates.'},
+  {q:'A model has 98% training accuracy but 54% validation accuracy. This is best described as:',
+   opts:['Underfitting','Correct fitting','Overfitting','Data mismatch'],
+   ans:2, exp:'Overfitting: the model memorised the training set (high train accuracy) but fails to generalise (low validation accuracy). Fixes: dropout, L2 regularisation, more data, simpler model, early stopping.'},
+  {q:'In backpropagation, which mathematical rule is used to propagate gradients through layers?',
+   opts:['Product rule','Chain rule of calculus','Quotient rule','Taylor expansion'],
+   ans:1, exp:'The chain rule: ∂L/∂W¹ = (∂L/∂a³)(∂a³/∂z³)(∂z³/∂a²)... Each layer\'s gradient depends on all downstream gradients multiplied together.'},
+  {q:'Which activation function is MOST prone to the vanishing gradient problem?',
+   opts:['ReLU','Leaky ReLU','Sigmoid','ELU'],
+   ans:2, exp:'Sigmoid saturates for large |x|, with derivative approaching 0. In deep networks, multiplying many near-zero derivatives causes gradients to vanish, and early layers stop learning.'},
+  {q:'What does Batch Normalisation primarily address?',
+   opts:['Dying ReLU problem','Internal covariate shift','Class imbalance','Exploding gradients only'],
+   ans:1, exp:'Internal Covariate Shift: the distribution of layer inputs changes as earlier layers\' weights are updated. BatchNorm normalises each layer\'s activations to stabilise training.'},
+  {q:'During inference (prediction), how should dropout be applied?',
+   opts:['Apply with the same probability p','Disable dropout; scale outputs by (1−p)','Double the dropout probability','Only apply to input layer'],
+   ans:1, exp:'Dropout is disabled at inference so all neurons contribute. Outputs are scaled by (1−p) to compensate for the increased activity relative to training.'},
+  {q:'L1 regularisation differs from L2 in that L1:',
+   opts:['Shrinks all weights smoothly toward zero','Can drive some weights to exactly zero (sparse solution)','Requires a larger λ','Has a smoother gradient everywhere'],
+   ans:1, exp:'L1 adds λΣ|W| which has a constant gradient ±λ, pushing weights to exactly 0 for irrelevant features. L2 adds λΣW² which shrinks all weights proportionally but rarely reaches 0.'},
+  {q:'He initialisation sets weight variance to 2/nᵢₙ. It is specifically designed for:',
+   opts:['Sigmoid activations','Tanh activations','ReLU activations','Softmax layers'],
+   ans:2, exp:'He initialisation accounts for the fact that ReLU zeroes approximately half of its inputs. The factor of 2 compensates for this, keeping variance stable across deep ReLU networks.'},
+  {q:'The delta (error signal) at a hidden layer l is computed as:',
+   opts:['δˡ = ∇ₐL · f\'(zˡ)','δˡ = ((Wˡ⁺¹)ᵀ · δˡ⁺¹) ⊙ f\'(zˡ)','δˡ = Wˡ · δˡ⁻¹','δˡ = ∂L/∂Wˡ directly'],
+   ans:1, exp:'The error at hidden layer l is propagated back from the next layer: multiply the next layer\'s delta by the transposed weight matrix, then apply the element-wise derivative of the activation function.'},
+  {q:'Mini-batch gradient descent is preferred because:',
+   opts:['It always finds the global minimum','It balances computational efficiency with regularising gradient noise','It removes the need for a learning rate','It requires no backpropagation'],
+   ans:1, exp:'Mini-batch GD (typically 32–256 samples) is vectorised for speed, fits in GPU memory, and introduces gradient noise that helps escape sharp minima — making it more stable than SGD while faster than full-batch GD.'},
+  {q:'What problem does gradient clipping solve?',
+   opts:['Vanishing gradients','Overfitting','Exploding gradients','Underfitting'],
+   ans:2, exp:'When gradients grow exponentially large (exploding), training becomes unstable. Gradient clipping rescales the gradient vector if its norm exceeds a threshold c: g ← g·(c/‖g‖).'},
+  {q:'Cross-entropy loss is preferred over MSE for classification because:',
+   opts:['MSE is harder to compute','Cross-entropy penalises confident wrong predictions much more strongly and has better gradient properties','MSE cannot be used with softmax','Cross-entropy is always smaller'],
+   ans:1, exp:'Cross-entropy\'s log term means a confident wrong prediction (e.g., ŷ=0.01 when y=1) creates a very large loss gradient, pushing the model strongly toward correction. MSE has a much flatter gradient in this case.'},
+  {q:'Which component of a neural network adds a constant offset to the pre-activation value, allowing the model to shift its activation threshold?',
+   opts:['Weight matrix W','Activation function f','Bias b','Dropout mask'],
+   ans:2, exp:'The bias b in z = Wx + b allows the neuron to activate at any input value — without it, all decision hyperplanes must pass through the origin, severely limiting the model\'s flexibility.'},
+];
+
+const CHECKLIST_DATA = [
+  {section:'Mathematics & Notation', items:[
+    'Write and interpret matrix notation: Z = W·X + b',
+    'Apply the chain rule to compute multi-layer gradients',
+    'Compute dot products and matrix transposes by hand',
+    'Understand element-wise (Hadamard) product ⊙',
+    'Practice numerical gradient computation on simple examples',
+  ]},
+  {section:'Activation Functions', items:[
+    'State and sketch Sigmoid, Tanh, ReLU, Leaky ReLU, ELU, Softmax',
+    'Explain why non-linearity is essential (stacking linear layers collapses)',
+    'Identify the dying ReLU problem and its solutions',
+    'Choose the correct activation for each layer/task type',
+    'Know the derivative of each activation function',
+  ]},
+  {section:'Forward Propagation', items:[
+    'Trace an input through a multi-layer network step by step',
+    'Draw a simple network and label W, b, z, a at each layer',
+    'Compute a numerical output for a given input',
+    'Understand why bias terms are necessary',
+  ]},
+  {section:'Loss Functions & Backpropagation', items:[
+    'Compute MSE, Cross-Entropy, Binary Cross-Entropy from values',
+    'Explain the full backpropagation algorithm (all 4 phases)',
+    'Apply the delta rule: δˡ = ((Wˡ⁺¹)ᵀ·δˡ⁺¹) ⊙ f\'(zˡ)',
+    'Compute ∂L/∂W from a given δ and a',
+    'Explain how the chain rule connects all gradient computations',
+  ]},
+  {section:'Optimization', items:[
+    'Compare SGD, Mini-batch GD, Full-batch GD with pros/cons',
+    'Explain the effect of learning rate being too large vs too small',
+    'Write the Adam update equations with β₁, β₂, ε',
+    'Explain momentum and what problem it solves',
+    'Know at least two learning rate scheduling strategies',
+  ]},
+  {section:'Regularization & Generalisation', items:[
+    'Distinguish overfitting vs underfitting using train/val loss',
+    'Write and explain L1 and L2 regularised loss equations',
+    'Explain dropout: training vs inference, why it works',
+    'Explain BatchNorm: formula, what it normalises, why γ and β are needed',
+    'Know early stopping, data augmentation, and weight decay',
+    'Explain Xavier and He initialisation and when each is used',
+    'Describe bias-variance tradeoff in your own words',
+  ]},
+];
+
+const NUMERICALS = {
+  ex1:[
+    {n:1, body:`<strong>Compute pre-activation z</strong>`, f:`z = W·x + b = (0.5×2) + (−0.4×3) + 0.1 = 1.0 − 1.2 + 0.1 = <strong>−0.1</strong>`},
+    {n:2, body:`<strong>Apply sigmoid activation</strong>`, f:`σ(z) = 1 / (1 + e^(−z)) = 1 / (1 + e^0.1) = 1 / (1 + 1.105) ≈ <strong>0.475</strong>`},
+    {n:3, body:`<strong>Interpretation</strong>`, f:`Output a ≈ 0.475, meaning this neuron fires at about 47.5% of full activation.`},
+  ],
+  ex2:[
+    {n:1, body:`<strong>Write the update rule</strong>`, f:`W_new = W − η × ∂L/∂W`},
+    {n:2, body:`<strong>Substitute values</strong>`, f:`W_new = 0.8 − 0.1 × 0.3 = 0.8 − 0.03 = <strong>0.77</strong>`},
+    {n:3, body:`<strong>Interpretation</strong>`, f:`The weight decreased slightly (0.8 → 0.77) in the direction that reduces the loss. The gradient 0.3 was positive, meaning increasing W increased the loss, so we decrease W.`},
+  ],
+  ex3:[
+    {n:1, body:`<strong>Compute squared errors</strong>`, f:`(1−0.9)² = 0.01,   (0−0.2)² = 0.04,   (1−0.7)² = 0.09`},
+    {n:2, body:`<strong>Sum and average</strong>`, f:`MSE = (0.01 + 0.04 + 0.09) / 3 = 0.14 / 3 ≈ <strong>0.0467</strong>`},
+    {n:3, body:`<strong>Note</strong>`, f:`The third prediction (0.7 vs 1.0) contributed the most error (0.09). MSE penalises larger errors disproportionately.`},
+  ],
+  ex4:[
+    {n:1, body:`<strong>Gradient of BCE loss w.r.t. output</strong>`, f:`∂L/∂ŷ = −y/ŷ + (1−y)/(1−ŷ) = −1/0.7 + 0/(0.3) = −1.429`},
+    {n:2, body:`<strong>Derivative of sigmoid at output</strong>`, f:`σ'(z) = σ(z)·(1−σ(z)) = 0.7 × 0.3 = 0.21`},
+    {n:3, body:`<strong>Output layer delta</strong>`, f:`δᴸ = (∂L/∂ŷ) × σ'(z) = −1.429 × 0.21 ≈ <strong>−0.300</strong>`},
+    {n:4, body:`<strong>Shortcut: for BCE + sigmoid</strong>`, f:`δᴸ = ŷ − y = 0.7 − 1.0 = <strong>−0.3</strong>  (same result, much simpler!)`},
+  ],
+  ex5:[
+    {n:1, body:`<strong>Compute L2 penalty</strong>`, f:`λ·ΣW² = 0.01 × (0.6² + (−0.3)² + 0.8²) = 0.01 × (0.36 + 0.09 + 0.64) = 0.01 × 1.09 = <strong>0.0109</strong>`},
+    {n:2, body:`<strong>Add to base loss</strong>`, f:`L_total = L + L2_penalty = 0.45 + 0.0109 ≈ <strong>0.4609</strong>`},
+    {n:3, body:`<strong>Effect on gradients</strong>`, f:`The regularised gradient becomes: ∂L_reg/∂W = ∂L/∂W + 2λW. This penalises large weights by adding 2λW to every gradient.`},
+  ],
+  ex6:[
+    {n:1, body:`<strong>Compute exponentials</strong>`, f:`e^2.0 ≈ 7.389,   e^1.0 ≈ 2.718,   e^0.5 ≈ 1.649`},
+    {n:2, body:`<strong>Sum of exponentials</strong>`, f:`Σ = 7.389 + 2.718 + 1.649 = <strong>11.756</strong>`},
+    {n:3, body:`<strong>Softmax probabilities</strong>`, f:`P(class 1) = 7.389/11.756 ≈ 0.628\nP(class 2) = 2.718/11.756 ≈ 0.231\nP(class 3) = 1.649/11.756 ≈ 0.140\nSum = 0.628+0.231+0.140 ≈ 1.000 ✓`},
+    {n:4, body:`<strong>Interpretation</strong>`, f:`The network is most confident about class 1 (62.8%). Softmax amplifies differences between logits into a valid probability distribution.`},
+  ],
+};
+
+// ── RENDER HELPERS ────────────────────────────────────────────────
+function renderTopicBars(){
+  document.getElementById('topic-bars').innerHTML = TOPICS.map(t=>`
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:13px;">${t.name}</span>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text-faint);">${t.pct}%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${t.pct}%;background:${t.color};"></div></div>
+    </div>`).join('');
+}
+
+function renderAccordions(){
+  document.getElementById('accordion-list').innerHTML = CONCEPTS.map((c,i)=>`
+    <div class="accordion" id="acc-${i}">
+      <div class="accordion-head" onclick="toggleAcc(${i})">
+        <div class="acc-icon" style="background:${c.bg};">${c.icon}</div>
+        <div class="acc-title">${c.title}</div>
+        <div style="display:flex;gap:4px;margin-right:8px;">${c.tags.map(t=>`<span class="tag" style="background:var(--bg);border:1px solid var(--border);color:var(--text-muted);font-size:11px;">${t}</span>`).join('')}</div>
+        <div class="acc-arrow">▼</div>
+      </div>
+      <div class="accordion-body">${c.body}</div>
+    </div>`).join('');
+}
+
+function toggleAcc(i){
+  document.getElementById('acc-'+i).classList.toggle('open');
+}
+
+// ── ACTIVATION FUNCTIONS ──────────────────────────────────────────
+let selAF = 0;
+function renderAFButtons(){
+  document.getElementById('af-btns').innerHTML = AFS.map((a,i)=>
+    `<button class="af-btn${i===0?' sel':''}" onclick="selectAF(${i})">${a.name}</button>`).join('');
+}
+
+function selectAF(i){
+  selAF = i;
+  document.querySelectorAll('.af-btn').forEach((b,j)=>b.classList.toggle('sel',j===i));
+  drawAF(i);
+}
+
+function drawAF(i){
+  const af = AFS[i];
+  const cv = document.getElementById('af-canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,W,H);
+
+  const [xMin,xMax] = af.range;
+  const [yMin,yMax] = af.yRange;
+  const toX = v => (v-xMin)/(xMax-xMin)*W;
+  const toY = v => H - (v-yMin)/(yMax-yMin)*H;
+
+  // Grid
+  ctx.lineWidth=1; ctx.strokeStyle='#1e293b';
+  for(let gx=xMin;gx<=xMax;gx+=1){ctx.beginPath();ctx.moveTo(toX(gx),0);ctx.lineTo(toX(gx),H);ctx.stroke();}
+  for(let gy=Math.ceil(yMin);gy<=Math.floor(yMax);gy+=0.5){ctx.beginPath();ctx.moveTo(0,toY(gy));ctx.lineTo(W,toY(gy));ctx.stroke();}
+
+  // Axes
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1.5;
+  if(yMin<0&&yMax>0){ctx.beginPath();ctx.moveTo(0,toY(0));ctx.lineTo(W,toY(0));ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(toX(0),0);ctx.lineTo(toX(0),H);ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle='#475569'; ctx.font='11px Space Mono, monospace';
+  ctx.fillText('0', toX(0)+4, toY(0)-4);
+  ctx.fillText('1', toX(0)+4, toY(1)-4);
+  if(yMin<-0.5) ctx.fillText('-1', toX(0)+4, toY(-1)+12);
+
+  // Curve
+  ctx.strokeStyle = af.col; ctx.lineWidth=2.5; ctx.setLineDash([]);
+  ctx.beginPath();
+  let first=true;
+  if(af.name==='Softmax'){
+    // Show softmax relative curve for a single class
+    for(let px=0;px<W;px++){
+      const x=xMin+(px/W)*(xMax-xMin);
+      const y=Math.exp(x)/(Math.exp(x)+Math.exp(0.5)+Math.exp(-0.5));
+      const fy=toY(Math.max(yMin,Math.min(yMax,y)));
+      if(first){ctx.moveTo(px,fy);first=false;}else ctx.lineTo(px,fy);
+    }
+  } else {
+    for(let px=0;px<W;px++){
+      const x=xMin+(px/W)*(xMax-xMin);
+      const y=af.fn(x);
+      const fy=toY(Math.max(yMin,Math.min(yMax,y)));
+      if(first){ctx.moveTo(px,fy);first=false;}else ctx.lineTo(px,fy);
+    }
+  }
+  ctx.stroke();
+
+  // Name label
+  ctx.fillStyle=af.col; ctx.font='bold 13px Space Mono, monospace';
+  ctx.fillText(af.name, 10, 20);
+
+  // Detail card
+  document.getElementById('af-detail').innerHTML=`
+    <div style="margin-bottom:.65rem;">
+      <span style="font-family:var(--mono);font-size:12px;background:${af.col}18;color:${af.col};padding:4px 10px;border-radius:6px;border:1px solid ${af.col}40;">${af.formula}</span>
+    </div>
+    <div style="font-family:var(--mono);font-size:11.5px;color:var(--text-muted);margin-bottom:.75rem;">${af.deriv}</div>
+    <table class="cmp-table">
+      <tr><td style="color:var(--text-faint);font-size:12px;width:120px;">Output range</td><td style="font-size:13px;">${af.range_out}</td></tr>
+      <tr><td style="color:var(--text-faint);font-size:12px;">Vanishing grad?</td><td style="font-size:13px;">${af.vanish}</td></tr>
+      <tr><td style="color:var(--text-faint);font-size:12px;">Best used for</td><td style="font-size:13px;">${af.use}</td></tr>
+      <tr><td style="color:var(--text-faint);font-size:12px;">Key note</td><td style="font-size:13px;color:var(--text-muted);">${af.note}</td></tr>
+    </table>`;
+}
+
+// ── BACKPROP PHASES ───────────────────────────────────────────────
+let phase=0;
+function updatePhase(){
+  const p=PHASES[phase];
+  document.getElementById('phase-badge').textContent=p.label;
+  document.getElementById('phase-badge').style.background=p.lc;
+  document.getElementById('phase-badge').style.color=p.lt;
+  document.getElementById('phase-desc').textContent=p.desc;
+  document.getElementById('phase-formula').innerHTML=p.formula;
+  document.getElementById('phase-ctr').textContent=`${phase+1} / ${PHASES.length}`;
+  const net=document.getElementById('bp-net');
+  net.className='bp-wrap '+p.cls;
+}
+function nextPhase(){phase=(phase+1)%PHASES.length;updatePhase();}
+function prevPhase(){phase=(phase-1+PHASES.length)%PHASES.length;updatePhase();}
+
+function buildBPNet(){
+  document.getElementById('bp-net').innerHTML=`
+    <div class="bp-layer">
+      <div class="bp-layer-lbl">Input</div>
+      <div class="bp-node">x₁</div><div class="bp-node">x₂</div><div class="bp-node">x₃</div>
+      <div class="bp-layer-lbl">L=0</div>
+    </div>
+    <div class="bp-conns"><div class="bp-arr">→</div><div class="bp-arr">→</div></div>
+    <div class="bp-layer">
+      <div class="bp-layer-lbl">Hidden</div>
+      <div class="bp-node">h₁</div><div class="bp-node">h₂</div><div class="bp-node">h₃</div>
+      <div class="bp-layer-lbl">L=1</div>
+    </div>
+    <div class="bp-conns"><div class="bp-arr">→</div><div class="bp-arr">→</div></div>
+    <div class="bp-layer">
+      <div class="bp-layer-lbl">Hidden</div>
+      <div class="bp-node">h₄</div><div class="bp-node">h₅</div>
+      <div class="bp-layer-lbl">L=2</div>
+    </div>
+    <div class="bp-conns"><div class="bp-arr">→</div><div class="bp-arr">→</div></div>
+    <div class="bp-layer">
+      <div class="bp-layer-lbl">Output</div>
+      <div class="bp-node">ŷ</div>
+      <div class="bp-layer-lbl">L=3</div>
+    </div>`;
+  updatePhase();
+}
+
+// ── OPTIMIZERS ────────────────────────────────────────────────────
+function renderOptimizers(){
+  document.getElementById('optimizer-cards').innerHTML = OPTIMIZERS.map(o=>`
+    <div class="card" style="padding:1rem 1.2rem;">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:${o.col};margin-top:6px;flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:700;margin-bottom:.3rem;">${o.name}</div>
+          <div class="formula" style="margin:.3rem 0 .6rem;font-size:11px;">${o.eq}</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:.25rem;">✓ <strong style="color:var(--text);">Pros:</strong> ${o.pros}</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:.35rem;">✗ <strong style="color:var(--text);">Cons:</strong> ${o.cons}</div>
+          <div style="font-size:12px;color:var(--text-faint);">${o.note}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function drawLRCanvas(){
+  const cv = document.getElementById('lr-canvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);
+
+  // Draw loss curves for different LRs
+  const scenarios=[
+    {name:'Too large (η=1.0)', col:'#ef4444',
+     fn: x => 2.5 + Math.sin(x*3)*1.5*Math.exp(-x*0.1)*Math.cos(x*2) + Math.random()*0.3},
+    {name:'Just right (η=0.1)', col:'#22c55e',
+     fn: x => 2.5*Math.exp(-x*0.5)+0.2},
+    {name:'Too small (η=0.001)', col:'#f59e0b',
+     fn: x => 2.5*Math.exp(-x*0.05)+0.2},
+  ];
+
+  const steps=100, xMax=steps;
+  const toX = v=>(v/xMax)*W*0.92+W*0.05;
+  const toY = v=>H*0.9-(v/(3))*H*0.8;
+
+  // Grid
+  ctx.strokeStyle='#1e293b'; ctx.lineWidth=0.8;
+  for(let i=0;i<=4;i++){const y=(i/4);ctx.beginPath();ctx.moveTo(0,H*0.1+y*H*0.8);ctx.lineTo(W,H*0.1+y*H*0.8);ctx.stroke();}
+
+  // Axes
+  ctx.strokeStyle='#334155'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(toX(0),H*0.05);ctx.lineTo(toX(0),H*0.92);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(toX(0),H*0.9);ctx.lineTo(toX(xMax),H*0.9);ctx.stroke();
+
+  // Labels
+  ctx.fillStyle='#475569'; ctx.font='10px Space Mono, monospace';
+  ctx.fillText('Loss',4,14); ctx.fillText('Epochs →',W*0.78,H*0.97);
+
+  // Curves
+  scenarios.forEach(s=>{
+    ctx.strokeStyle=s.col; ctx.lineWidth=2; ctx.setLineDash([]);
+    ctx.beginPath();
+    let first=true;
+    // Use deterministic path
+    let val=2.5;
+    for(let t=0;t<=steps;t++){
+      const x=toX(t);
+      if(s.name.includes('large')){
+        val=2.5+Math.sin(t*0.3)*1.2*Math.exp(-t*0.03);
+        val=Math.max(0.1,val);
+      } else if(s.name.includes('right')){
+        val=2.5*Math.exp(-t*0.055)+0.18;
+      } else {
+        val=2.5*Math.exp(-t*0.006)+0.18;
+      }
+      const y=toY(Math.min(2.8,Math.max(0,val)));
+      if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+
+  // Legend
+  const lgnd = document.getElementById('lr-legend');
+  lgnd.innerHTML = scenarios.map(s=>`
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);">
+      <div style="width:20px;height:3px;background:${s.col};border-radius:2px;"></div>
+      ${s.name}
+    </div>`).join('');
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────
+let qIdx=0, score=0, answered=false;
+
+function renderQuiz(){
+  if(qIdx >= QUIZ_DATA.length){
+    const pct=Math.round(score/QUIZ_DATA.length*100);
+    document.getElementById('quiz-card').innerHTML=`
+      <div style="text-align:center;padding:2rem 0;">
+        <div style="font-size:44px;margin-bottom:.6rem;">${pct>=80?'🏆':pct>=50?'📚':'💪'}</div>
+        <div style="font-size:22px;font-weight:700;margin-bottom:.3rem;">Quiz Complete!</div>
+        <div style="font-size:15px;color:var(--text-muted);margin-bottom:1.5rem;">
+          Score: <strong style="color:var(--accent);font-size:18px;">${score} / ${QUIZ_DATA.length}</strong> &nbsp;(${pct}%)
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;padding:.75rem 1rem;background:${pct>=80?'var(--green-soft)':pct>=50?'var(--amber-soft)':'var(--red-soft)'};border-radius:8px;">
+          ${pct>=80?'Excellent! You have a strong understanding of the neural network learning pipeline.':pct>=50?'Good progress! Review the concepts you missed and try again.':'Keep studying! Make sure to work through all the concepts sections.'}
+        </div>
+        <button class="btn primary" onclick="qIdx=0;score=0;answered=false;renderQuiz();">Retake Quiz</button>
+      </div>`;
+    return;
+  }
+  const q=QUIZ_DATA[qIdx];
+  answered=false;
+  document.getElementById('q-prog-lbl').textContent=`${qIdx} / ${QUIZ_DATA.length}`;
+  document.getElementById('q-prog-bar').style.width=`${(qIdx/QUIZ_DATA.length)*100}%`;
+  document.getElementById('quiz-card').innerHTML=`
+    <div class="quiz-q">Q${qIdx+1}. ${q.q}</div>
+    <div class="quiz-opts">
+      ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answer(${i})" id="qopt-${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+    </div>
+    <div id="qfb" class="quiz-fb" style="display:none;"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;align-items:center;">
+      <button class="btn" onclick="if(qIdx>0){qIdx--;renderQuiz();}">← Prev</button>
+      <button class="btn primary" onclick="if(qIdx<${QUIZ_DATA.length}){qIdx++;renderQuiz();}">Next →</button>
+      <span style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text-faint);">${qIdx+1} / ${QUIZ_DATA.length} · Score: ${score}</span>
+    </div>`;
+}
+
+function answer(i){
+  if(answered) return;
+  answered=true;
+  const q=QUIZ_DATA[qIdx];
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  document.getElementById('qopt-'+q.ans).classList.add('correct');
+  const fb=document.getElementById('qfb');
+  if(i===q.ans){
+    score++;
+    fb.style.cssText='display:block;background:var(--green-soft);color:#065f46;border:1px solid #86efac;';
+    fb.innerHTML='✓ Correct! '+q.exp;
+  } else {
+    document.getElementById('qopt-'+i).classList.add('wrong');
+    fb.style.cssText='display:block;background:var(--red-soft);color:#7f1d1d;border:1px solid #fca5a5;';
+    fb.innerHTML='✗ Incorrect. '+q.exp;
+  }
+}
+
+// ── CHECKLIST ─────────────────────────────────────────────────────
+let clState={};
+function renderChecklist(){
+  let total=0, done=0;
+  let html='';
+  CHECKLIST_DATA.forEach((s,si)=>{
+    html+=`<li class="cl-section-head" style="pointer-events:none;"><span style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);">${s.section}</span></li>`;
+    s.items.forEach((item,ii)=>{
+      const k=`${si}-${ii}`; total++;
+      if(clState[k]) done++;
+      html+=`<li class="${clState[k]?'done':''}" onclick="toggleCL('${k}')">
+        <div class="cb">${clState[k]?'✓':''}</div>
+        <span>${item}</span>
+      </li>`;
+    });
+  });
+  document.getElementById('cl-list').innerHTML=html;
+  document.getElementById('cl-lbl').textContent=`${done} / ${total}`;
+  document.getElementById('cl-bar').style.width=`${Math.round(done/total*100)}%`;
+  document.getElementById('cl-title').textContent=`Revision Progress — ${Math.round(done/total*100)}%`;
+}
+
+function toggleCL(k){clState[k]=!clState[k];renderChecklist();}
+
+// ── NUMERICALS ────────────────────────────────────────────────────
+function renderNumericals(){
+  Object.keys(NUMERICALS).forEach(key=>{
+    const el=document.getElementById(key);
+    if(!el) return;
+    el.innerHTML=NUMERICALS[key].map(s=>`
+      <div class="num-step">
+        <div class="step-num">${s.n}</div>
+        <div class="step-body">
+          ${s.body}<br>
+          <div class="step-formula">${s.f.replace(/\n/g,'<br>')}</div>
+        </div>
+      </div>`).join('');
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+renderTopicBars();
+renderAccordions();
+renderAFButtons();
+drawAF(0);
+buildBPNet();
+renderOptimizers();
+renderQuiz();
+renderChecklist();
+renderNumericals();
+
+// Draw LR canvas when tab first opened
+document.querySelector('[onclick*="optimization"]').addEventListener('click', ()=>{
+  setTimeout(drawLRCanvas, 50);
+});
+</script>
+</body>
+</html>
